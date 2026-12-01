@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Modal } from '../common/Modal'
 import type { Teacher } from '../../types'
 import { useApp } from '../../context/AppContext'
+import { hasInterArea } from '../../utils/teacherReport'
 
 export function TeacherModal({
   teacher,
@@ -10,7 +11,9 @@ export function TeacherModal({
   teacher: Teacher | null
   onClose: () => void
 }) {
-  const { data, addTeacher, updateTeacher } = useApp()
+  const { data, addTeacher, updateTeacher, activeSchoolId } = useApp()
+  const showInterArea = hasInterArea(teacher?.schoolId ?? activeSchoolId)
+  const [interAreaHours, setInterAreaHours] = useState(teacher?.interAreaHours ?? 0)
   const [name, setName] = useState(teacher?.name ?? '')
   const [email, setEmail] = useState(teacher?.email ?? '')
   const [phone, setPhone] = useState(teacher?.phone ?? '')
@@ -35,6 +38,7 @@ export function TeacherModal({
       phone: phone.trim(),
       componentIds,
       contractedHours2026: Math.max(0, contractedHours2026),
+      interAreaHours: Math.max(0, interAreaHours),
       isOrientador,
       orientadorTargetHours: Math.max(0, orientadorTargetHours),
     }
@@ -92,6 +96,24 @@ export function TeacherModal({
             nova grade são calculados automaticamente a partir do que for montado.
           </p>
         </div>
+        {showInterArea && (
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">
+              Planejamento inter-áreas + projetos + formação (h/semana)
+            </label>
+            <input
+              type="number"
+              min={0}
+              step={0.5}
+              value={interAreaHours}
+              onChange={(e) => setInterAreaHours(Number(e.target.value))}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+            />
+            <p className="mt-1 text-xs text-slate-400">
+              Não é alocada na grade. Entra na demanda de 2027, no saldo e nos relatórios.
+            </p>
+          </div>
+        )}
         <div className="rounded-lg border border-slate-200 p-3">
           <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
             <input

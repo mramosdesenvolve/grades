@@ -3,7 +3,7 @@ import { TIME_SLOTS } from '../data/seed'
 import { WEEKDAYS } from '../types'
 import type { AppData, ClassGroup, ScheduleEntry, Teacher } from '../types'
 import { entryWeight } from './conflicts'
-import { teacherChargeReport } from './teacherReport'
+import { hasInterArea, teacherChargeReport } from './teacherReport'
 
 const NAVY = 'FF1F2937'
 const WHITE = 'FFFFFFFF'
@@ -215,12 +215,17 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
 
   // --------------------------------------------------------- Carga Horária
   const wsCarga = wb.addWorksheet(sheetName('Carga Horária', used))
+  // com a coluna inter-áreas, tudo à direita do planejamento anda uma casa
+  const showInterArea = hasInterArea(schoolId)
+  const shift = showInterArea ? 1 : 0
+  const demandCol = showInterArea ? 'F' : 'E'
   wsCarga.columns = [
     { header: 'Professor', width: 38 },
     { header: 'Contratado 2026 (h)', width: 16 },
     { header: 'Regência (h)', width: 14 },
-    { header: 'Planejamento (h)', width: 16 },
-    { header: 'Demanda 2027 (h)', width: 16 },
+    { header: showInterArea ? 'Planej. intra-área (h)' : 'Planejamento (h)', width: 20 },
+    ...(showInterArea ? [{ header: 'Planej. inter-áreas + projetos + formação (h)', width: 24 }] : []),
+    { header: showInterArea ? 'Total 2027 (h)' : 'Demanda 2027 (h)', width: 16 },
     { header: 'Saldo (demanda − contrato)', width: 20 },
     { header: 'Planej. / Regência', width: 16 },
     { header: 'Situação', width: 40 },
@@ -236,12 +241,14 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
       t.contractedHours2026,
       regencia,
       planej,
-      rep.demanda2027,
-      { formula: `E${rowNum}-B${rowNum}` },
+      ...(showInterArea ? [rep.interAreas] : []),
+      // total como fórmula quando há inter-áreas, para o Excel recalcular se editarem
+      showInterArea && !t.isOrientador ? { formula: `C${rowNum}+D${rowNum}+E${rowNum}` } : rep.demanda2027,
+      { formula: `${demandCol}${rowNum}-B${rowNum}` },
       { formula: `IF(C${rowNum}=0,"",D${rowNum}/C${rowNum})` },
       '',
     ])
-    row.getCell(7).numFmt = '0%'
+    row.getCell(7 + shift).numFmt = '0%'
     const saldo = rep.saldo
     const ratio = regencia > 0 ? planej / regencia : null
     const notes: string[] = []
@@ -249,18 +256,18 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
     else if (saldo < 0) notes.push(`Contrato ${Math.abs(saldo)}h acima da demanda`)
     else notes.push('Contrato cobre a demanda')
     if (!t.isOrientador && ratio !== null && Math.abs(ratio - 0.6) > 0.05) notes.push(`planejamento ≠ 60% da regência`)
-    row.getCell(8).value = notes.join(' · ')
+    row.getCell(8 + shift).value = notes.join(' · ')
     row.eachCell((cell, col) => {
       cell.border = border
-      if (col > 1 && col < 8) cell.alignment = { horizontal: 'center' }
+      if (col > 1 && col < 8 + shift) cell.alignment = { horizontal: 'center' }
     })
-    row.getCell(6).font = {
+    row.getCell(6 + shift).font = {
       bold: true,
       color: { argb: saldo > 0 ? 'FFB91C1C' : saldo < 0 ? 'FFB45309' : 'FF047857' },
     }
   })
   wsCarga.views = [{ state: 'frozen', ySplit: 1 }]
-  wsCarga.autoFilter = { from: 'A1', to: 'H1' }
+  wsCarga.autoFilter = { from: 'A1', to: showInterArea ? 'I1' : 'H1' }
 
   // ---------------------------------------------------------------- Alertas
   const wsAlertas = wb.addWorksheet(sheetName('Alertas', used))
@@ -421,7 +428,7 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
     const slots = TIME_SLOTS.filter((s) => s.shift === 'Matutino' || hasAfternoon)
     const reg = own.filter((e) => e.type === 'aula').reduce((s, e) => s + entryWeight(e), 0)
     const pl = own.filter((e) => e.type !== 'aula').reduce((s, e) => s + entryWeight(e), 0)
-    const heading = `${t.name}${t.isOrientador ? ' · Orientador' : ''}   |   Regência ${reg}h · Planejamento ${pl}h · Contratado ${t.contractedHours2026}h`
+    const heading = `${t.name}${t.isOrientador ? ' · Orientador' : ''}   |   Regência ${reg}h · Planejamento ${pl}h${hasInterArea(schoolId) ? ` · Inter-áreas ${t.interAreaHours}h` : ''} · Contratado ${t.contractedHours2026}h`
     cursor = writeGrid(wsProf, cursor, heading, slots, teacherCell(t)) + 2
   }
   wsProf.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }

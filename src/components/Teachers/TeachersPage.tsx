@@ -4,7 +4,7 @@ import { useApp } from '../../context/AppContext'
 import type { Teacher } from '../../types'
 import { TeacherModal } from './TeacherModal'
 import { ConfirmDialog } from '../common/ConfirmDialog'
-import { teacherChargeReport } from '../../utils/teacherReport'
+import { hasInterArea, teacherChargeReport } from '../../utils/teacherReport'
 import { fmtHours } from '../../utils/format'
 
 export function TeachersPage() {
@@ -93,13 +93,12 @@ export function TeachersPage() {
             </div>
 
             {(() => {
-              const { regencia, planejamento, planejamentoLabel, saldo } = teacherChargeReport(
-                t,
-                data.schedule,
-              )
+              const { regencia, planejamento, interAreas, demanda2027, planejamentoLabel, saldo } =
+                teacherChargeReport(t, data.schedule)
+              const showInterArea = hasInterArea(t.schoolId)
               return (
                 <div className="mt-3 border-t border-slate-100 pt-3">
-                  <div className="grid grid-cols-3 gap-2 text-center">
+                  <div className={`grid gap-2 text-center ${showInterArea ? 'grid-cols-4' : 'grid-cols-3'}`}>
                     <div>
                       <p className="text-sm font-semibold text-slate-700">{fmtHours(regencia)}</p>
                       <p className="text-[10px] uppercase tracking-wide text-slate-400">
@@ -111,9 +110,17 @@ export function TeachersPage() {
                         {fmtHours(planejamento)}
                       </p>
                       <p className="text-[10px] uppercase tracking-wide text-slate-400">
-                        {planejamentoLabel}
+                        {showInterArea ? 'Planej. intra-área' : planejamentoLabel}
                       </p>
                     </div>
+                    {showInterArea && (
+                      <div title="Planejamento inter-áreas + projetos + formação (não é alocado na grade)">
+                        <p className="text-sm font-semibold text-slate-700">{fmtHours(interAreas)}</p>
+                        <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                          Inter-áreas + proj. + form.
+                        </p>
+                      </div>
+                    )}
                     <div>
                       <p className="text-sm font-semibold text-slate-700">
                         {t.contractedHours2026}
@@ -123,6 +130,11 @@ export function TeachersPage() {
                       </p>
                     </div>
                   </div>
+                  {showInterArea && (
+                    <p className="mt-2 text-center text-xs font-semibold text-brand-600">
+                      Total 2027: {fmtHours(demanda2027)}h
+                    </p>
+                  )}
                   <div
                     className={`mt-2 rounded-lg px-2 py-1.5 text-center text-xs font-medium ${
                       saldo > 0

@@ -2,6 +2,8 @@ import { TIME_SLOTS } from '../../data/seed'
 import { WEEKDAYS } from '../../types'
 import type { ScheduleEntry, Teacher, Weekday } from '../../types'
 import { useApp } from '../../context/AppContext'
+import { INTER_AREA_LABEL, teacherChargeReport } from '../../utils/teacherReport'
+import { fmtHours } from '../../utils/format'
 
 function TeacherGridBlock({ teacher }: { teacher: Teacher }) {
   const { data } = useApp()
@@ -9,6 +11,8 @@ function TeacherGridBlock({ teacher }: { teacher: Teacher }) {
 
   const cellEntries = (day: Weekday, timeSlotId: string) =>
     teacherEntries.filter((e) => e.day === day && e.timeSlotId === timeSlotId)
+
+  const { interAreas } = teacherChargeReport(teacher, data.schedule)
 
   const cellLabel = (entry: ScheduleEntry) => {
     if (entry.type === 'orientacao') {
@@ -27,6 +31,11 @@ function TeacherGridBlock({ teacher }: { teacher: Teacher }) {
       <h3 className="mb-1 text-[11px] font-bold text-slate-800">
         {teacher.name}
         {teacher.isOrientador && ' · Orientador'}
+        {interAreas > 0 && (
+          <span className="ml-1 font-medium text-slate-500">
+            · {INTER_AREA_LABEL}: {fmtHours(interAreas)}h (fora da grade)
+          </span>
+        )}
       </h3>
       <table className="w-full border-collapse text-[7px]">
         <thead>

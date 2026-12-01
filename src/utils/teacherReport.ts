@@ -1,9 +1,16 @@
 import type { ScheduleEntry, Teacher } from '../types'
 import { entryWeight } from './conflicts'
 
+/** unidades que registram "Planejamento inter-áreas + projetos + formação" */
+const INTER_AREA_SCHOOLS = ['piedade']
+export const INTER_AREA_LABEL = 'Planej. inter-áreas + projetos + formação'
+export const hasInterArea = (schoolId: string) => INTER_AREA_SCHOOLS.includes(schoolId)
+
 export interface TeacherChargeReport {
   regencia: number
   planejamento: number
+  /** 0 nas unidades que não usam a categoria */
+  interAreas: number
   demanda2027: number
   saldo: number
   planejamentoLabel: string
@@ -25,6 +32,8 @@ function sumWeights(entries: ScheduleEntry[]): number {
  */
 export function teacherChargeReport(t: Teacher, schedule: ScheduleEntry[]): TeacherChargeReport {
   const regencia = sumWeights(schedule.filter((e) => e.teacherId === t.id && e.type === 'aula'))
+  // registrada no cadastro (não vem da grade), mas conta na demanda e no saldo
+  const interAreas = hasInterArea(t.schoolId) ? t.interAreaHours : 0
 
   if (t.isOrientador) {
     // horas de planejamento/orientação já lançadas concretamente na grade
@@ -37,10 +46,11 @@ export function teacherChargeReport(t: Teacher, schedule: ScheduleEntry[]): Teac
     // precisa estar detalhada na grade célula a célula)
     const adminGap = Math.max(0, t.orientadorTargetHours - regencia - concreteOther)
     const planejamento = concreteOther + adminGap
-    const demanda2027 = Math.max(regencia + concreteOther, t.orientadorTargetHours)
+    const demanda2027 = Math.max(regencia + concreteOther, t.orientadorTargetHours) + interAreas
     return {
       regencia,
       planejamento,
+      interAreas,
       demanda2027,
       saldo: demanda2027 - t.contractedHours2026,
       planejamentoLabel: 'Planejamento e Orientação',
@@ -50,10 +60,11 @@ export function teacherChargeReport(t: Teacher, schedule: ScheduleEntry[]): Teac
   const planejamento = sumWeights(
     schedule.filter((e) => e.teacherId === t.id && e.type === 'planejamento'),
   )
-  const demanda2027 = regencia + planejamento
+  const demanda2027 = regencia + planejamento + interAreas
   return {
     regencia,
     planejamento,
+    interAreas,
     demanda2027,
     saldo: demanda2027 - t.contractedHours2026,
     planejamentoLabel: 'Planejamento',

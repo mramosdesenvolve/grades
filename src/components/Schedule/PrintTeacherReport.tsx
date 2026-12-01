@@ -1,6 +1,6 @@
 import { useApp } from '../../context/AppContext'
 import type { ScheduleEntry, Teacher } from '../../types'
-import { teacherChargeReport } from '../../utils/teacherReport'
+import { hasInterArea, INTER_AREA_LABEL, teacherChargeReport } from '../../utils/teacherReport'
 import { entryWeight } from '../../utils/conflicts'
 import { fmtHours } from '../../utils/format'
 
@@ -14,8 +14,15 @@ function TeacherReportBlock({ teacher }: { teacher: Teacher }) {
     (e) => e.type === 'planejamento' || e.type === 'orientacao',
   )
 
-  const { regencia: regenciaTotal, planejamento: planningTotal, planejamentoLabel, saldo } =
-    teacherChargeReport(teacher, data.schedule)
+  const {
+    regencia: regenciaTotal,
+    planejamento: planningTotal,
+    interAreas,
+    demanda2027,
+    planejamentoLabel,
+    saldo,
+  } = teacherChargeReport(teacher, data.schedule)
+  const showInterArea = hasInterArea(teacher.schoolId)
 
   // agrupa regência por componente + turma (tempos quinzenais valem 0,5 aula/semana)
   const groups = new Map<string, { comp: string; className: string; count: number }>()
@@ -81,7 +88,14 @@ function TeacherReportBlock({ teacher }: { teacher: Teacher }) {
                 </td>
               </tr>
             ))}
-          {groups.size === 0 && planningGroups.size === 0 && (
+          {interAreas > 0 && (
+            <tr>
+              <td className="border border-slate-300 px-1.5 py-1">{INTER_AREA_LABEL}</td>
+              <td className="border border-slate-300 px-1.5 py-1 italic text-slate-500">Fora da grade</td>
+              <td className="border border-slate-300 px-1.5 py-1 text-right">{fmtHours(interAreas)}</td>
+            </tr>
+          )}
+          {groups.size === 0 && planningGroups.size === 0 && interAreas === 0 && (
             <tr>
               <td colSpan={3} className="border border-slate-300 px-1.5 py-1 text-slate-400">
                 Nenhuma alocação na grade.
@@ -98,7 +112,7 @@ function TeacherReportBlock({ teacher }: { teacher: Teacher }) {
         </p>
       )}
 
-      <div className="mt-2 grid grid-cols-4 gap-2 text-[10px]">
+      <div className={`mt-2 grid gap-2 text-[10px] ${showInterArea ? 'grid-cols-6' : 'grid-cols-4'}`}>
         <div className="rounded bg-slate-50 px-2 py-1">
           <p className="font-semibold text-slate-700">{teacher.contractedHours2026}h</p>
           <p className="text-slate-400">Contratado 2026</p>
@@ -109,8 +123,22 @@ function TeacherReportBlock({ teacher }: { teacher: Teacher }) {
         </div>
         <div className="rounded bg-slate-50 px-2 py-1">
           <p className="font-semibold text-slate-700">{fmtHours(planningTotal)}h</p>
-          <p className="text-slate-400">{planejamentoLabel} 2027</p>
+          <p className="text-slate-400">
+            {showInterArea ? 'Planej. intra-área' : planejamentoLabel} 2027
+          </p>
         </div>
+        {showInterArea && (
+          <>
+            <div className="rounded bg-slate-50 px-2 py-1">
+              <p className="font-semibold text-slate-700">{fmtHours(interAreas)}h</p>
+              <p className="text-slate-400">Inter-áreas + proj. + form.</p>
+            </div>
+            <div className="rounded bg-slate-50 px-2 py-1">
+              <p className="font-semibold text-slate-700">{fmtHours(demanda2027)}h</p>
+              <p className="text-slate-400">Total 2027</p>
+            </div>
+          </>
+        )}
         <div
           className={`rounded px-2 py-1 ${
             saldo > 0 ? 'bg-red-50' : saldo < 0 ? 'bg-amber-50' : 'bg-emerald-50'
