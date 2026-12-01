@@ -93,8 +93,15 @@ export function TeachersPage() {
             </div>
 
             {(() => {
-              const { regencia, planejamento, interAreas, demanda2027, planejamentoLabel, saldo } =
-                teacherChargeReport(t, data.schedule)
+              const {
+                regencia,
+                planejamento,
+                intraOffGrid,
+                interAreas,
+                demanda2027,
+                planejamentoLabel,
+                saldo,
+              } = teacherChargeReport(t, data.schedule)
               const showInterArea = hasInterArea(t.schoolId)
               return (
                 <div className="mt-3 border-t border-slate-100 pt-3">
@@ -105,7 +112,13 @@ export function TeachersPage() {
                         Regência
                       </p>
                     </div>
-                    <div>
+                    <div
+                      title={
+                        intraOffGrid > 0
+                          ? `${fmtHours(planejamento - intraOffGrid)}h na grade + ${fmtHours(intraOffGrid)}h fora da grade`
+                          : undefined
+                      }
+                    >
                       <p className="text-sm font-semibold text-slate-700">
                         {fmtHours(planejamento)}
                       </p>

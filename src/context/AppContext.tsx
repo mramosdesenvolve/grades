@@ -103,6 +103,7 @@ type DbTeacher = {
   component_ids: string[]
   contracted_hours_2026: number
   inter_area_hours: number
+  intra_area_off_grid_hours: number
   is_orientador: boolean
   orientador_target_hours: number
 }
@@ -144,6 +145,7 @@ const teacherFromDb = (t: DbTeacher): Teacher => ({
   componentIds: t.component_ids ?? [],
   contractedHours2026: t.contracted_hours_2026,
   interAreaHours: Number(t.inter_area_hours ?? 0),
+  intraAreaOffGridHours: Number(t.intra_area_off_grid_hours ?? 0),
   isOrientador: t.is_orientador,
   orientadorTargetHours: t.orientador_target_hours,
 })
@@ -155,6 +157,7 @@ const teacherToDb = (t: Omit<Teacher, 'id' | 'schoolId'>, schoolId: string) => (
   component_ids: t.componentIds,
   contracted_hours_2026: t.contractedHours2026,
   inter_area_hours: t.interAreaHours,
+  intra_area_off_grid_hours: t.intraAreaOffGridHours,
   is_orientador: t.isOrientador,
   orientador_target_hours: t.orientadorTargetHours,
 })

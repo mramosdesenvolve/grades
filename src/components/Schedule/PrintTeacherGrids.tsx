@@ -12,7 +12,7 @@ function TeacherGridBlock({ teacher }: { teacher: Teacher }) {
   const cellEntries = (day: Weekday, timeSlotId: string) =>
     teacherEntries.filter((e) => e.day === day && e.timeSlotId === timeSlotId)
 
-  const { interAreas } = teacherChargeReport(teacher, data.schedule)
+  const { intraOffGrid, interAreas } = teacherChargeReport(teacher, data.schedule)
 
   const cellLabel = (entry: ScheduleEntry) => {
     if (entry.type === 'orientacao') {
@@ -31,6 +31,11 @@ function TeacherGridBlock({ teacher }: { teacher: Teacher }) {
       <h3 className="mb-1 text-[11px] font-bold text-slate-800">
         {teacher.name}
         {teacher.isOrientador && ' · Orientador'}
+        {intraOffGrid > 0 && (
+          <span className="ml-1 font-medium text-slate-500">
+            · Planej. intra-área: {fmtHours(intraOffGrid)}h (fora da grade)
+          </span>
+        )}
         {interAreas > 0 && (
           <span className="ml-1 font-medium text-slate-500">
             · {INTER_AREA_LABEL}: {fmtHours(interAreas)}h (fora da grade)

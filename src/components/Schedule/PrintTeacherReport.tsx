@@ -17,6 +17,7 @@ function TeacherReportBlock({ teacher }: { teacher: Teacher }) {
   const {
     regencia: regenciaTotal,
     planejamento: planningTotal,
+    intraOffGrid,
     interAreas,
     demanda2027,
     planejamentoLabel,
@@ -88,6 +89,13 @@ function TeacherReportBlock({ teacher }: { teacher: Teacher }) {
                 </td>
               </tr>
             ))}
+          {intraOffGrid > 0 && (
+            <tr>
+              <td className="border border-slate-300 px-1.5 py-1">Planejamento intra-área</td>
+              <td className="border border-slate-300 px-1.5 py-1 italic text-slate-500">Fora da grade</td>
+              <td className="border border-slate-300 px-1.5 py-1 text-right">{fmtHours(intraOffGrid)}</td>
+            </tr>
+          )}
           {interAreas > 0 && (
             <tr>
               <td className="border border-slate-300 px-1.5 py-1">{INTER_AREA_LABEL}</td>
@@ -95,7 +103,7 @@ function TeacherReportBlock({ teacher }: { teacher: Teacher }) {
               <td className="border border-slate-300 px-1.5 py-1 text-right">{fmtHours(interAreas)}</td>
             </tr>
           )}
-          {groups.size === 0 && planningGroups.size === 0 && interAreas === 0 && (
+          {groups.size === 0 && planningGroups.size === 0 && interAreas === 0 && intraOffGrid === 0 && (
             <tr>
               <td colSpan={3} className="border border-slate-300 px-1.5 py-1 text-slate-400">
                 Nenhuma alocação na grade.

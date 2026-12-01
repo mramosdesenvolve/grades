@@ -255,7 +255,7 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
     if (saldo > 0) notes.push(`Precisa ampliar +${saldo}h`)
     else if (saldo < 0) notes.push(`Contrato ${Math.abs(saldo)}h acima da demanda`)
     else notes.push('Contrato cobre a demanda')
-    if (!t.isOrientador && ratio !== null && Math.abs(ratio - 0.6) > 0.05) notes.push(`planejamento ≠ 60% da regência`)
+    if (!t.isOrientador && rep.intraOffGrid === 0 && ratio !== null && Math.abs(ratio - 0.6) > 0.05) notes.push(`planejamento ≠ 60% da regência`)
     row.getCell(8 + shift).value = notes.join(' · ')
     row.eachCell((cell, col) => {
       cell.border = border
@@ -428,7 +428,7 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
     const slots = TIME_SLOTS.filter((s) => s.shift === 'Matutino' || hasAfternoon)
     const reg = own.filter((e) => e.type === 'aula').reduce((s, e) => s + entryWeight(e), 0)
     const pl = own.filter((e) => e.type !== 'aula').reduce((s, e) => s + entryWeight(e), 0)
-    const heading = `${t.name}${t.isOrientador ? ' · Orientador' : ''}   |   Regência ${reg}h · Planejamento ${pl}h${hasInterArea(schoolId) ? ` · Inter-áreas ${t.interAreaHours}h` : ''} · Contratado ${t.contractedHours2026}h`
+    const heading = `${t.name}${t.isOrientador ? ' · Orientador' : ''}   |   Regência ${reg}h · Planejamento ${pl}h${hasInterArea(schoolId) ? ` · Fora da grade: intra-área ${t.intraAreaOffGridHours}h, inter-áreas ${t.interAreaHours}h` : ''} · Contratado ${t.contractedHours2026}h`
     cursor = writeGrid(wsProf, cursor, heading, slots, teacherCell(t)) + 2
   }
   wsProf.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 }

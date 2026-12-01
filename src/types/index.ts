@@ -37,6 +37,7 @@ export interface Teacher {
   phone?: string
   componentIds: string[]
   contractedHours2026: number // carga horária semanal já contratada (ano-base 2026), para comparar com a demanda da nova grade
+  intraAreaOffGridHours: number // planejamento intra-área não alocado na grade (h/semana): soma ao que está lançado na grade
   interAreaHours: number // planejamento inter-áreas + projetos + formação (h/semana): registrado no cadastro, nunca alocado na grade
   isOrientador: boolean // Professor Orientador: acumula FTP + LET de 1-2 turmas e tem a carga ampliada até orientadorTargetHours
   orientadorTargetHours: number // carga horária total-alvo (regência + planejamento/orientação) quando isOrientador === true

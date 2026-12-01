@@ -14,6 +14,7 @@ export function TeacherModal({
   const { data, addTeacher, updateTeacher, activeSchoolId } = useApp()
   const showInterArea = hasInterArea(teacher?.schoolId ?? activeSchoolId)
   const [interAreaHours, setInterAreaHours] = useState(teacher?.interAreaHours ?? 0)
+  const [intraOffGrid, setIntraOffGrid] = useState(teacher?.intraAreaOffGridHours ?? 0)
   const [name, setName] = useState(teacher?.name ?? '')
   const [email, setEmail] = useState(teacher?.email ?? '')
   const [phone, setPhone] = useState(teacher?.phone ?? '')
@@ -39,6 +40,7 @@ export function TeacherModal({
       componentIds,
       contractedHours2026: Math.max(0, contractedHours2026),
       interAreaHours: Math.max(0, interAreaHours),
+      intraAreaOffGridHours: Math.max(0, intraOffGrid),
       isOrientador,
       orientadorTargetHours: Math.max(0, orientadorTargetHours),
     }
@@ -96,6 +98,25 @@ export function TeacherModal({
             nova grade são calculados automaticamente a partir do que for montado.
           </p>
         </div>
+        {showInterArea && (
+          <div>
+            <label className="mb-1 block text-xs font-medium text-slate-500">
+              Planejamento intra-área fora da grade (h/semana)
+            </label>
+            <input
+              type="number"
+              min={0}
+              step={0.5}
+              value={intraOffGrid}
+              onChange={(e) => setIntraOffGrid(Number(e.target.value))}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
+            />
+            <p className="mt-1 text-xs text-slate-400">
+              Soma ao planejamento lançado na grade. Se essas horas forem alocadas na grade,
+              reduza aqui para não contar duas vezes.
+            </p>
+          </div>
+        )}
         {showInterArea && (
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-500">

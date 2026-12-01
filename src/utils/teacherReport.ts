@@ -8,7 +8,10 @@ export const hasInterArea = (schoolId: string) => INTER_AREA_SCHOOLS.includes(sc
 
 export interface TeacherChargeReport {
   regencia: number
+  /** inclui `intraOffGrid` */
   planejamento: number
+  /** parte do planejamento intra-área registrada no cadastro, sem horário na grade */
+  intraOffGrid: number
   /** 0 nas unidades que não usam a categoria */
   interAreas: number
   demanda2027: number
@@ -34,14 +37,17 @@ export function teacherChargeReport(t: Teacher, schedule: ScheduleEntry[]): Teac
   const regencia = sumWeights(schedule.filter((e) => e.teacherId === t.id && e.type === 'aula'))
   // registrada no cadastro (não vem da grade), mas conta na demanda e no saldo
   const interAreas = hasInterArea(t.schoolId) ? t.interAreaHours : 0
+  const intraOffGrid = hasInterArea(t.schoolId) ? t.intraAreaOffGridHours : 0
 
   if (t.isOrientador) {
-    // horas de planejamento/orientação já lançadas concretamente na grade
-    const concreteOther = sumWeights(
-      schedule.filter(
-        (e) => e.teacherId === t.id && (e.type === 'planejamento' || e.type === 'orientacao'),
-      ),
-    )
+    // horas de planejamento/orientação já lançadas na grade ou no cadastro
+    const concreteOther =
+      intraOffGrid +
+      sumWeights(
+        schedule.filter(
+          (e) => e.teacherId === t.id && (e.type === 'planejamento' || e.type === 'orientacao'),
+        ),
+      )
     // o restante até o total-alvo é carga administrativa presumida (não
     // precisa estar detalhada na grade célula a célula)
     const adminGap = Math.max(0, t.orientadorTargetHours - regencia - concreteOther)
@@ -50,6 +56,7 @@ export function teacherChargeReport(t: Teacher, schedule: ScheduleEntry[]): Teac
     return {
       regencia,
       planejamento,
+      intraOffGrid,
       interAreas,
       demanda2027,
       saldo: demanda2027 - t.contractedHours2026,
@@ -57,13 +64,14 @@ export function teacherChargeReport(t: Teacher, schedule: ScheduleEntry[]): Teac
     }
   }
 
-  const planejamento = sumWeights(
-    schedule.filter((e) => e.teacherId === t.id && e.type === 'planejamento'),
-  )
+  const planejamento =
+    intraOffGrid +
+    sumWeights(schedule.filter((e) => e.teacherId === t.id && e.type === 'planejamento'))
   const demanda2027 = regencia + planejamento + interAreas
   return {
     regencia,
     planejamento,
+    intraOffGrid,
     interAreas,
     demanda2027,
     saldo: demanda2027 - t.contractedHours2026,
