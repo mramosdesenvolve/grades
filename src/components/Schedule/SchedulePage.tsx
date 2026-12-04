@@ -17,6 +17,7 @@ import { ComponentGrid } from './ComponentGrid'
 import { PrintAllGrids } from './PrintAllGrids'
 import { PrintTeacherReport } from './PrintTeacherReport'
 import { PrintTeacherGrids } from './PrintTeacherGrids'
+import { PrintGridTable } from './PrintGridTable'
 import { exportScheduleCsv } from '../../utils/csv'
 import { exportScheduleExcel } from '../../utils/excelExport'
 import { downloadJson, readJsonFile } from '../../utils/backup'
@@ -82,6 +83,7 @@ export function SchedulePage() {
 
   const selectedClass = viewMode === 'class' ? schoolClasses.find((c) => c.id === entityId) : null
   const schoolName = data.schools.find((s) => s.id === activeSchoolId)?.name ?? ''
+  const printEntity = selectedClass ?? schoolTeachers.find((t) => t.id === entityId)
 
   const conflictCount = useMemo(() => {
     if (!entityId) return 0
@@ -312,12 +314,27 @@ export function SchedulePage() {
           {viewMode === 'component' ? (
             <ComponentGrid componentId={entityId} week={week} schoolId={activeSchoolId} />
           ) : (
-            <ScheduleGrid
-              mode={viewMode}
-              entityId={entityId}
-              week={week}
-              shiftFilter={selectedClass?.shift}
-            />
+            <>
+              <div className="print:hidden">
+                <ScheduleGrid
+                  mode={viewMode}
+                  entityId={entityId}
+                  week={week}
+                  shiftFilter={selectedClass?.shift}
+                />
+              </div>
+              {printEntity && (
+                <div className="hidden print:block">
+                  <PrintGridTable
+                    mode={viewMode}
+                    entity={printEntity}
+                    week={week}
+                    shift={selectedClass?.shift}
+                    large
+                  />
+                </div>
+              )}
+            </>
           )}
         </div>
       ) : (

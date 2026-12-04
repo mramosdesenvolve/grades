@@ -52,6 +52,10 @@ body {
   .print-page-break {
     break-after: page;
   }
+  .print-grid-table {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .print-grid-item {
     break-inside: avoid;
     margin-bottom: 6mm;

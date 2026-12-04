@@ -21,6 +21,14 @@ const SLOTS_BY_SCHOOL: Record<string, TimeSlot[]> = {
 
 export const timeSlotsFor = (schoolId: string): TimeSlot[] => SLOTS_BY_SCHOOL[schoolId] ?? TIME_SLOTS
 
+/** cada tempo dura 50 min; o rótulo guarda só o início ("07h15") */
+export function slotRange(label: string) {
+  const [h, m] = label.split('h').map(Number)
+  const end = h * 60 + m + 50
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return { start: label, end: `${pad(Math.floor(end / 60))}h${pad(end % 60)}` }
+}
+
 interface Breaks {
   before: Record<string, string>
   after: Record<string, string>

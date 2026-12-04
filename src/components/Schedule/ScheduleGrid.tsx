@@ -1,19 +1,11 @@
 import { Fragment, useState } from 'react'
 import { Plus, AlertTriangle } from 'lucide-react'
-import { breaksFor, externalClassLabel, timeSlotsFor } from '../../data/timeSlots'
+import { breaksFor, externalClassLabel, slotRange, timeSlotsFor } from '../../data/timeSlots'
 import { WEEKDAYS } from '../../types'
 import type { Shift, WeekType, Weekday, ScheduleEntry } from '../../types'
 import { useApp } from '../../context/AppContext'
 import { gapSlotKey } from '../../utils/conflicts'
 import { AssignModal } from './AssignModal'
-
-/** cada tempo dura 50 min; o rótulo guarda só o início ("07h15") */
-function slotRange(label: string) {
-  const [h, m] = label.split('h').map(Number)
-  const end = h * 60 + m + 50
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return { start: label, end: `${pad(Math.floor(end / 60))}h${pad(end % 60)}` }
-}
 
 export function ScheduleGrid({
   mode,
