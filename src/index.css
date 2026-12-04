@@ -25,8 +25,23 @@ body {
     size: A4 portrait;
     margin: 15mm;
   }
+  /* altura fixa + flex/overflow no layout cortavam as últimas páginas do PDF */
+  html,
+  body,
+  #root {
+    height: auto;
+  }
+  .app-shell,
+  .app-main {
+    display: block;
+    min-height: 0;
+    overflow: visible;
+  }
   body {
     background: white !important;
+  }
+  .app-shell {
+    background: white;
   }
   .print-multi-grid {
     page: multi-grid;

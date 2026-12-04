@@ -1,4 +1,4 @@
-import { TIME_SLOTS } from '../data/seed'
+import { externalClassLabel, timeSlotsFor } from '../data/timeSlots'
 import { WEEKDAYS } from '../types'
 import type { ClassGroup, CurricularComponent, ScheduleEntry, Teacher, WeekType } from '../types'
 
@@ -50,14 +50,20 @@ export function exportScheduleCsv(params: {
     return matchesEntity && matchesType && matchesWeek
   })
 
+  const schoolId =
+    (mode === 'class'
+      ? classes.find((c) => c.id === entityId)?.schoolId
+      : teachers.find((t) => t.id === entityId)?.schoolId) ?? ''
+
   const rows: string[][] = []
   rows.push(['Horário', ...WEEKDAYS])
 
-  for (const slot of TIME_SLOTS) {
+  for (const slot of timeSlotsFor(schoolId)) {
     const row = [`${slot.label} (${slot.shift})`]
     for (const day of WEEKDAYS) {
       const entries = filtered.filter((e) => e.timeSlotId === slot.id && e.day === day)
-      row.push(cellLabel(entries, components, teachers, classes, mode))
+      const external = mode === 'class' ? externalClassLabel(schoolId, slot.id) : undefined
+      row.push(cellLabel(entries, components, teachers, classes, mode) || external || '')
     }
     rows.push(row)
   }

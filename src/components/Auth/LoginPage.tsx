@@ -5,7 +5,7 @@ import logoEtim from '../../assets/logo-etim-senac-branco.svg'
 
 // unidades com login pelo nome (sem e-mail) — o app traduz para o e-mail
 // sintético interno correspondente antes de autenticar
-const UNIT_IDS = ['capsula', 'barra-da-tijuca', 'niteroi', 'politecnico', 'piedade']
+const UNIT_IDS = ['capsula', 'barra-da-tijuca', 'niteroi', 'politecnico', 'piedade', 'eseds']
 
 // login administrador (núcleo pulsante / coordenação pedagógica geral) — vê e
 // edita todas as unidades e controla o bloqueio global da grade

@@ -1,11 +1,11 @@
-import { TIME_SLOTS } from '../../data/seed'
+import { externalClassLabel, timeSlotsFor } from '../../data/timeSlots'
 import { WEEKDAYS } from '../../types'
 import type { ClassGroup, ScheduleEntry, Weekday } from '../../types'
 import { useApp } from '../../context/AppContext'
 
 function ClassGridBlock({ classGroup }: { classGroup: ClassGroup }) {
   const { data } = useApp()
-  const slots = TIME_SLOTS.filter((s) => s.shift === classGroup.shift)
+  const slots = timeSlotsFor(classGroup.schoolId).filter((s) => s.shift === classGroup.shift)
   const classEntries = data.schedule.filter(
     (e) => e.type === 'aula' && e.classId === classGroup.id,
   )
@@ -43,7 +43,11 @@ function ClassGridBlock({ classGroup }: { classGroup: ClassGroup }) {
                 const entries = cellEntries(day, slot.id)
                 return (
                   <td key={day} className="border border-slate-300 px-1 py-0.5 align-top">
-                    {entries.length === 0 && <span className="text-slate-300">—</span>}
+                    {entries.length === 0 && (
+                      <span className="text-slate-300">
+                        {externalClassLabel(classGroup.schoolId, slot.id) ?? '—'}
+                      </span>
+                    )}
                     {entries.map((entry) => {
                       const { comp, teacher } = cellText(entry)
                       return (

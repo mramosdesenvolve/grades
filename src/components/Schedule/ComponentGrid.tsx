@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { TIME_SLOTS } from '../../data/seed'
+import { timeSlotsFor } from '../../data/timeSlots'
 import { WEEKDAYS } from '../../types'
 import type { Shift, WeekType, ScheduleEntry } from '../../types'
 import { useApp } from '../../context/AppContext'
@@ -56,12 +56,13 @@ export function ComponentGrid({
   const colorForTeacher = (teacherId: string) =>
     TEACHER_PALETTE[teacherIds.indexOf(teacherId) % TEACHER_PALETTE.length]
 
+  const allSlots = timeSlotsFor(schoolId ?? '')
   const usedShifts = new Set(
     entries
-      .map((e) => TIME_SLOTS.find((s) => s.id === e.timeSlotId)?.shift)
+      .map((e) => allSlots.find((s) => s.id === e.timeSlotId)?.shift)
       .filter((s): s is Shift => Boolean(s)),
   )
-  const slots = TIME_SLOTS.filter((s) => usedShifts.size === 0 || usedShifts.has(s.shift))
+  const slots = allSlots.filter((s) => usedShifts.size === 0 || usedShifts.has(s.shift))
 
   const cellEntries = (day: string, timeSlotId: string) =>
     entries.filter(

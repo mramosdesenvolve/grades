@@ -1,5 +1,5 @@
 import type { Worksheet } from 'exceljs'
-import { TIME_SLOTS } from '../data/seed'
+import { externalClassLabel, timeSlotsFor } from '../data/timeSlots'
 import { WEEKDAYS } from '../types'
 import type { AppData, ClassGroup, ScheduleEntry, Teacher } from '../types'
 import { entryWeight } from './conflicts'
@@ -66,6 +66,7 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
   const { data, schoolId, conflicts, dailyOverloadEntries, lunchBreakViolations, gapSlots } = params
   const ExcelJS = (await import('exceljs')).default
 
+  const TIME_SLOTS = timeSlotsFor(schoolId)
   const school = data.schools.find((s) => s.id === schoolId)
   const schoolName = school?.name ?? schoolId
   const classes = data.classes
@@ -369,6 +370,8 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
       (e) => e.type === 'aula' && e.classId === cls.id && e.day === day && e.timeSlotId === slotId,
     )
     const lines: string[] = []
+    const external = entries.length === 0 ? externalClassLabel(schoolId, slotId) : undefined
+    if (external) lines.push(external)
     const groups = new Map<string, ScheduleEntry[]>()
     for (const e of entries) {
       const k = `${e.week}::${e.componentId}`

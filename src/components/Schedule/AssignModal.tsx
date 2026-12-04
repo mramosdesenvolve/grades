@@ -3,7 +3,7 @@ import { AlertTriangle, Plus, Trash2, X } from 'lucide-react'
 import { Modal } from '../common/Modal'
 import { useApp } from '../../context/AppContext'
 import type { ScheduleEntry, WeekType, Weekday } from '../../types'
-import { TIME_SLOTS } from '../../data/seed'
+import { timeSlotsFor } from '../../data/timeSlots'
 
 type Mode = 'class' | 'teacher' | 'planning'
 
@@ -41,7 +41,7 @@ export function AssignModal({
   const editLocked = scheduleLocked && !isAdmin
   const schoolTeachers = data.teachers.filter((t) => t.schoolId === activeSchoolId)
   const schoolClasses = data.classes.filter((c) => c.schoolId === activeSchoolId)
-  const slot = TIME_SLOTS.find((s) => s.id === timeSlotId)!
+  const slot = timeSlotsFor(activeSchoolId).find((s) => s.id === timeSlotId)!
   const teacherId = mode === 'class' ? undefined : entityId
 
   const [componentId, setComponentId] = useState(existing?.componentId ?? '')

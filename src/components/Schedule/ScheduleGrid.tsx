@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { Plus, AlertTriangle } from 'lucide-react'
-import { TIME_SLOTS } from '../../data/seed'
+import { breaksFor, externalClassLabel, timeSlotsFor } from '../../data/timeSlots'
 import { WEEKDAYS } from '../../types'
 import type { Shift, WeekType, Weekday, ScheduleEntry } from '../../types'
 import { useApp } from '../../context/AppContext'
@@ -13,12 +13,6 @@ function slotRange(label: string) {
   const end = h * 60 + m + 50
   const pad = (n: number) => String(n).padStart(2, '0')
   return { start: label, end: `${pad(Math.floor(end / 60))}h${pad(end % 60)}` }
-}
-
-/** pausas entre tempos (aparecem como uma faixa fina na grade): depois do 3º tempo de cada turno */
-const BREAK_AFTER: Record<string, string> = {
-  m3: 'Intervalo · 09h45 – 10h15',
-  v3: 'Recreio · 15h30 – 16h00',
 }
 
 export function ScheduleGrid({
@@ -43,6 +37,7 @@ export function ScheduleGrid({
     commitBatch,
     scheduleLocked,
     isAdmin,
+    activeSchoolId,
   } = useApp()
   const editLocked = scheduleLocked && !isAdmin
 
@@ -75,7 +70,19 @@ export function ScheduleGrid({
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [dragOverKey, setDragOverKey] = useState<string | null>(null)
 
-  const slots = shiftFilter ? TIME_SLOTS.filter((s) => s.shift === shiftFilter) : TIME_SLOTS
+  const allSlots = timeSlotsFor(activeSchoolId)
+  const slots = shiftFilter ? allSlots.filter((s) => s.shift === shiftFilter) : allSlots
+  const breaks = breaksFor(activeSchoolId)
+  const breakRow = (text: string) => (
+    <tr className="print:hidden">
+      <td
+        colSpan={WEEKDAYS.length + 1}
+        className="bg-slate-100 px-3 py-0.5 text-center text-[10px] font-medium uppercase tracking-widest text-slate-400"
+      >
+        {text}
+      </td>
+    </tr>
+  )
 
   const handleDrop = async (day: Weekday, timeSlotId: string, targetEntry: ScheduleEntry | null) => {
     setDragOverKey(null)
@@ -185,6 +192,7 @@ export function ScheduleGrid({
                     </td>
                   </tr>
                 )}
+                {breaks.before[slot.id] && breakRow(breaks.before[slot.id])}
                 <tr key={slot.id} className="border-b border-slate-100 last:border-0">
                   <td className="px-3 py-1.5 align-top text-xs leading-tight text-slate-500">
                     <span className="block font-semibold text-brand-600">{slotRange(slot.label).start}</span>
@@ -316,7 +324,11 @@ export function ScheduleGrid({
                             )}
                             <button
                               type="button"
-                              title="Adicionar outro professor a este horário"
+                              title={
+                                entries.length === 0
+                                  ? externalClassLabel(activeSchoolId, slot.id)
+                                  : 'Adicionar outro professor a este horário'
+                              }
                               onDragOver={(e) => {
                                 if (!draggingId) return
                                 e.preventDefault()
@@ -334,10 +346,16 @@ export function ScheduleGrid({
                                   : 'absolute right-1 top-1 h-5 w-5 rounded-full border-slate-300 bg-white opacity-0 group-hover/cell:opacity-100 print:hidden'
                               } ${dragOverKey === dropKeyBase ? 'ring-2 ring-inset ring-brand-500' : ''}`}
                             >
-                              <Plus
-                                size={entries.length === 0 ? 14 : 11}
-                                className={entries.length === 0 ? 'opacity-0 group-hover:opacity-100 print:hidden' : ''}
-                              />
+                              {entries.length === 0 && externalClassLabel(activeSchoolId, slot.id) ? (
+                                <span className="text-[11px] font-medium text-slate-400">
+                                  {externalClassLabel(activeSchoolId, slot.id)}
+                                </span>
+                              ) : (
+                                <Plus
+                                  size={entries.length === 0 ? 14 : 11}
+                                  className={entries.length === 0 ? 'opacity-0 group-hover:opacity-100 print:hidden' : ''}
+                                />
+                              )}
                             </button>
                           </div>
                         </td>
@@ -709,16 +727,7 @@ export function ScheduleGrid({
                     )
                   })}
                 </tr>
-                {BREAK_AFTER[slot.id] && (
-                  <tr className="print:hidden">
-                    <td
-                      colSpan={WEEKDAYS.length + 1}
-                      className="bg-slate-100 px-3 py-0.5 text-center text-[10px] font-medium uppercase tracking-widest text-slate-400"
-                    >
-                      {BREAK_AFTER[slot.id]}
-                    </td>
-                  </tr>
-                )}
+                {breaks.after[slot.id] && breakRow(breaks.after[slot.id])}
               </Fragment>
             )
           })}

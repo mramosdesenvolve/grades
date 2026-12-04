@@ -7,6 +7,7 @@ export const SCHOOLS: School[] = [
   { id: 'niteroi', name: 'Niterói' },
   { id: 'politecnico', name: 'Politécnico' },
   { id: 'piedade', name: 'Piedade' },
+  { id: 'eseds', name: 'ESEDS' },
 ]
 
 export const TIME_SLOTS: TimeSlot[] = [

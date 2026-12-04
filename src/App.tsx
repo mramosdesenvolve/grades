@@ -41,9 +41,9 @@ function AppContent() {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="app-shell flex min-h-screen bg-slate-50">
       <Sidebar page={page} setPage={setPage} />
-      <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden p-6 print:p-0">
+      <main className="app-main flex min-w-0 flex-1 flex-col overflow-x-hidden p-6 print:p-0">
         <div className="flex-1">
         {page === 'schedule' && <SchedulePage />}
         {page === 'teachers' && <TeachersPage />}

@@ -13,13 +13,19 @@ const client = new pg.Client({
   ssl: { rejectUnauthorized: false },
 })
 
-const PASSWORD = 'grades2027'
+// a senha vem do ambiente e nunca fica no código (o repositório é público)
+const PASSWORD = process.env.UNIT_PASSWORD
+if (!PASSWORD || PASSWORD.length < 10) {
+  console.error('Defina UNIT_PASSWORD (mínimo de 10 caracteres) no ambiente.')
+  process.exit(1)
+}
 const UNITS = [
   { schoolId: 'capsula', email: 'capsula@unidade.login' },
   { schoolId: 'barra-da-tijuca', email: 'barra-da-tijuca@unidade.login' },
   { schoolId: 'niteroi', email: 'niteroi@unidade.login' },
   { schoolId: 'politecnico', email: 'politecnico@unidade.login' },
   { schoolId: 'piedade', email: 'piedade@unidade.login' },
+  { schoolId: 'eseds', email: 'eseds@unidade.login' },
 ]
 
 async function main() {

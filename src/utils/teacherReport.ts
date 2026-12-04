@@ -2,7 +2,7 @@ import type { ScheduleEntry, Teacher } from '../types'
 import { entryWeight } from './conflicts'
 
 /** unidades que registram "Planejamento inter-áreas + projetos + formação" */
-const INTER_AREA_SCHOOLS = ['piedade']
+const INTER_AREA_SCHOOLS = ['piedade', 'eseds']
 export const INTER_AREA_LABEL = 'Planej. inter-áreas + projetos + formação'
 export const hasInterArea = (schoolId: string) => INTER_AREA_SCHOOLS.includes(schoolId)
 

@@ -1,4 +1,4 @@
-import { TIME_SLOTS } from '../../data/seed'
+import { timeSlotsFor } from '../../data/timeSlots'
 import { WEEKDAYS } from '../../types'
 import type { ScheduleEntry, Teacher, Weekday } from '../../types'
 import { useApp } from '../../context/AppContext'
@@ -8,6 +8,7 @@ import { fmtHours } from '../../utils/format'
 function TeacherGridBlock({ teacher }: { teacher: Teacher }) {
   const { data } = useApp()
   const teacherEntries = data.schedule.filter((e) => e.teacherId === teacher.id)
+  const slots = timeSlotsFor(teacher.schoolId)
 
   const cellEntries = (day: Weekday, timeSlotId: string) =>
     teacherEntries.filter((e) => e.day === day && e.timeSlotId === timeSlotId)
@@ -54,11 +55,11 @@ function TeacherGridBlock({ teacher }: { teacher: Teacher }) {
           </tr>
         </thead>
         <tbody>
-          {TIME_SLOTS.map((slot, i) => (
+          {slots.map((slot, i) => (
             <tr key={slot.id}>
               <td className="border border-slate-300 px-1 py-0.5 font-medium">
                 {slot.label}
-                {(i === 0 || TIME_SLOTS[i - 1].shift !== slot.shift) && (
+                {(i === 0 || slots[i - 1].shift !== slot.shift) && (
                   <span className="ml-0.5 text-slate-400">({slot.shift.slice(0, 3)})</span>
                 )}
               </td>
