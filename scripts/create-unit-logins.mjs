@@ -21,18 +21,19 @@ if (!PASSWORD || PASSWORD.length < 10) {
 }
 const UNITS = [
   { schoolId: 'capsula', email: 'capsula@unidade.login' },
-  { schoolId: 'barra-da-tijuca', email: 'barra-da-tijuca@unidade.login' },
+  // a gestão da Barra também gerencia a ESEDS, que não tem login próprio
+  { schoolId: 'barra-da-tijuca', email: 'barra-da-tijuca@unidade.login', extraSchoolIds: ['eseds'] },
   { schoolId: 'niteroi', email: 'niteroi@unidade.login' },
   { schoolId: 'politecnico', email: 'politecnico@unidade.login' },
   { schoolId: 'piedade', email: 'piedade@unidade.login' },
-  { schoolId: 'eseds', email: 'eseds@unidade.login' },
 ]
 
 async function main() {
   await client.connect()
   await client.query('create extension if not exists pgcrypto')
 
-  for (const { schoolId, email } of UNITS) {
+  for (const { schoolId, email, extraSchoolIds = [] } of UNITS) {
+    const schoolIds = [schoolId, ...extraSchoolIds]
     const existing = await client.query('select id from auth.users where email = $1', [email])
     let userId
     if (existing.rows.length > 0) {
@@ -68,11 +69,11 @@ async function main() {
       )
     }
 
-    // acesso SOMENTE à própria unidade (remove qualquer acesso a outras, se existir)
-    await client.query('delete from public.school_access where user_id = $1 and school_id <> $2', [userId, schoolId])
+    // acesso SOMENTE às unidades listadas (remove qualquer acesso a outras, se existir)
+    await client.query('delete from public.school_access where user_id = $1 and school_id <> all($2)', [userId, schoolIds])
     await client.query(
-      'insert into public.school_access (user_id, school_id) values ($1, $2) on conflict do nothing',
-      [userId, schoolId],
+      'insert into public.school_access (user_id, school_id) select $1::uuid, unnest($2::text[]) on conflict do nothing',
+      [userId, schoolIds],
     )
     console.log(schoolId, '-> acesso restrito confirmado.')
   }

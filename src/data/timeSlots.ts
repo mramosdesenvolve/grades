@@ -13,6 +13,9 @@ const SLOTS_BY_SCHOOL: Record<string, TimeSlot[]> = {
     { id: 'v1', shift: 'Vespertino', order: 1, label: '13h10' },
     { id: 'v2', shift: 'Vespertino', order: 2, label: '14h00' },
     { id: 'v3', shift: 'Vespertino', order: 3, label: '14h50' },
+    { id: 'v4', shift: 'Vespertino', order: 4, label: '15h40' },
+    { id: 'v5', shift: 'Vespertino', order: 5, label: '16h30' },
+    { id: 'v6', shift: 'Vespertino', order: 6, label: '17h20' },
   ],
 }
 
