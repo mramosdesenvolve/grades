@@ -4,7 +4,7 @@ import { breaksFor, externalClassLabel, slotRange, timeSlotsFor } from '../../da
 import { WEEKDAYS } from '../../types'
 import type { Shift, WeekType, Weekday, ScheduleEntry } from '../../types'
 import { useApp } from '../../context/AppContext'
-import { gapSlotKey } from '../../utils/conflicts'
+import { gapSlotKey, maxDailyEntries } from '../../utils/conflicts'
 import { AssignModal } from './AssignModal'
 
 export function ScheduleGrid({
@@ -49,7 +49,7 @@ export function ScheduleGrid({
       gapSlots.has(gapSlotKey(entityId, day, timeSlotId, 'B')))
   const laborAlertReason = (id: string) => {
     const reasons: string[] = []
-    if (dailyOverloadEntries.has(id)) reasons.push('mais de 8 tempos neste dia (limite do sindicato)')
+    if (dailyOverloadEntries.has(id)) reasons.push(`mais de ${maxDailyEntries(activeSchoolId)} tempos neste dia (limite do sindicato)`)
     if (lunchBreakViolations.has(id)) reasons.push('sem intervalo de almoço entre manhã e tarde')
     return reasons.join(' · ')
   }

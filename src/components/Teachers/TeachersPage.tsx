@@ -103,9 +103,11 @@ export function TeachersPage() {
                 saldo,
               } = teacherChargeReport(t, data.schedule)
               const showInterArea = hasInterArea(t.schoolId)
+              // coluna só aparece se houver horas lançadas (nenhum dado se perde)
+              const showInterCol = showInterArea && interAreas > 0
               return (
                 <div className="mt-3 border-t border-slate-100 pt-3">
-                  <div className={`grid gap-2 text-center ${showInterArea ? 'grid-cols-4' : 'grid-cols-3'}`}>
+                  <div className={`grid gap-2 text-center ${showInterCol ? 'grid-cols-4' : 'grid-cols-3'}`}>
                     <div>
                       <p className="text-sm font-semibold text-slate-700">{fmtHours(regencia)}</p>
                       <p className="text-[10px] uppercase tracking-wide text-slate-400">
@@ -123,10 +125,10 @@ export function TeachersPage() {
                         {fmtHours(planejamento)}
                       </p>
                       <p className="text-[10px] uppercase tracking-wide text-slate-400">
-                        {showInterArea ? 'Planej. intra-área' : planejamentoLabel}
+                        {showInterArea ? 'Planejamento' : planejamentoLabel}
                       </p>
                     </div>
-                    {showInterArea && (
+                    {showInterCol && (
                       <div title="Planejamento inter-áreas + projetos + formação (não é alocado na grade)">
                         <p className="text-sm font-semibold text-slate-700">{fmtHours(interAreas)}</p>
                         <p className="text-[10px] uppercase tracking-wide text-slate-400">

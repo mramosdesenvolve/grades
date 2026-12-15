@@ -2,7 +2,7 @@ import type { Worksheet } from 'exceljs'
 import { externalClassLabel, timeSlotsFor } from '../data/timeSlots'
 import { WEEKDAYS } from '../types'
 import type { AppData, ClassGroup, ScheduleEntry, Teacher } from '../types'
-import { entryWeight } from './conflicts'
+import { entryWeight, maxDailyEntries } from './conflicts'
 import { hasInterArea, teacherChargeReport } from './teacherReport'
 
 const NAVY = 'FF1F2937'
@@ -105,7 +105,7 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
 
   const alertRows: [string, number][] = [
     ['Conflitos de professor (mesmo horário em 2 lugares)', conflicts.size],
-    ['Excesso diário (> 8 tempos)', dailyOverloadEntries.size],
+    [`Excesso diário (> ${maxDailyEntries(schoolId)} tempos)`, dailyOverloadEntries.size],
     ['Sem horário de almoço (m6 + v1)', lunchBreakViolations.size],
     ['Horários vagos entre compromissos', gapSlots.size],
   ]
@@ -298,7 +298,7 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
     }`
   for (const e of schedule) {
     if (conflicts.has(e.id)) addAlert('Conflito de professor', e, describe(e))
-    if (dailyOverloadEntries.has(e.id)) addAlert('Excesso diário (> 8 tempos)', e, describe(e))
+    if (dailyOverloadEntries.has(e.id)) addAlert(`Excesso diário (> ${maxDailyEntries(schoolId)} tempos)`, e, describe(e))
     if (lunchBreakViolations.has(e.id)) addAlert('Sem horário de almoço', e, describe(e))
   }
   for (const key of gapSlots) {

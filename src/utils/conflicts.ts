@@ -41,8 +41,17 @@ export function isSlotConflicted(
 const MAX_DAILY_ENTRIES = 8
 
 /**
- * Regra do sindicato: nenhum professor pode ter mais de 8 tempos (regência
- * ou planejamento, somados) no mesmo dia. Semana A e Semana B são contadas
+ * Na ESEDS o limite é de 8 horas de relógio por dia: 9 tempos de 50 min
+ * (7h30) cabem, 10 (8h20) não.
+ */
+const MAX_DAILY_ENTRIES_BY_SCHOOL: Record<string, number> = { eseds: 9 }
+
+export const maxDailyEntries = (schoolId: string) => MAX_DAILY_ENTRIES_BY_SCHOOL[schoolId] ?? MAX_DAILY_ENTRIES
+
+/**
+ * Regra do sindicato: nenhum professor pode ter mais tempos (regência ou
+ * planejamento, somados) no mesmo dia que o limite da unidade — ver
+ * maxDailyEntries. Semana A e Semana B são contadas
  * separadamente, já que não acontecem na mesma semana real; "Ambas" entra
  * na contagem das duas.
  */
@@ -58,7 +67,7 @@ export function findDailyOverloadEntries(schedule: ScheduleEntry[]): Set<string>
   for (const entries of byTeacherDay.values()) {
     for (const week of ['A', 'B'] as const) {
       const dayEntries = entries.filter((e) => e.week === week || e.week === 'AMBAS')
-      if (dayEntries.length > MAX_DAILY_ENTRIES) {
+      if (dayEntries.length > maxDailyEntries(dayEntries[0].schoolId)) {
         for (const e of dayEntries) overloaded.add(e.id)
       }
     }

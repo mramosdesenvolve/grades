@@ -28,7 +28,7 @@ import type {
 interface AppContextValue {
   data: AppData
   conflicts: Set<string>
-  /** mais de 8 tempos (regência + planejamento) no mesmo dia para o professor */
+  /** tempos demais (regência + planejamento) no mesmo dia, conforme o limite da unidade */
   dailyOverloadEntries: Set<string>
   /** professor ocupado ao mesmo tempo no último tempo da manhã e no primeiro da tarde (sem almoço) */
   lunchBreakViolations: Set<string>

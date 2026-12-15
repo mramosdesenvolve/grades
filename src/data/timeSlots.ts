@@ -45,7 +45,6 @@ const BREAKS_BY_SCHOOL: Record<string, Breaks> = {
     after: {
       m2: 'Colação · 09h10 – 09h30',
       m4: 'Transição · 11h10 – 11h20',
-      m6: 'Almoço · 13h00 – 13h10',
     },
   },
 }
