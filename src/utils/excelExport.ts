@@ -253,7 +253,7 @@ export async function exportScheduleExcel(params: ExcelExportParams) {
     const saldo = rep.saldo
     const ratio = regencia > 0 ? planej / regencia : null
     const notes: string[] = []
-    if (saldo > 0) notes.push(`Precisa ampliar +${saldo}h`)
+    if (saldo > 0) notes.push(`Precisa contratar +${saldo}h`)
     else if (saldo < 0) notes.push(`Contrato ${Math.abs(saldo)}h acima da demanda`)
     else notes.push('Contrato cobre a demanda')
     if (!t.isOrientador && rep.intraOffGrid === 0 && ratio !== null && Math.abs(ratio - 0.6) > 0.05) notes.push(`planejamento ≠ 60% da regência`)
