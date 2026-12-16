@@ -67,7 +67,7 @@ export function findDailyOverloadEntries(schedule: ScheduleEntry[]): Set<string>
   for (const entries of byTeacherDay.values()) {
     for (const week of ['A', 'B'] as const) {
       const dayEntries = entries.filter((e) => e.week === week || e.week === 'AMBAS')
-      if (dayEntries.length > maxDailyEntries(dayEntries[0].schoolId)) {
+      if (dayEntries.length > maxDailyEntries(entries[0].schoolId)) {
         for (const e of dayEntries) overloaded.add(e.id)
       }
     }
